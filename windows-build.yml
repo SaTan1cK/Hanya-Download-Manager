@@ -1,0 +1,25 @@
+name: Build Hanya-Download Manager (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish self-contained Windows x64 EXE
+        run: dotnet publish HanyaDownloadManager/HanyaDownloadManager.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+      - name: Upload application package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hanya-Download-Manager-Windows-x64
+          path: HanyaDownloadManager/bin/Release/net8.0-windows/win-x64/publish/
+          if-no-files-found: error
